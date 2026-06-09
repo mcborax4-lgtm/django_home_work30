@@ -1,13 +1,17 @@
-from rest_framework import viewsets, generics
+from rest_framework import viewsets, generics, status
 from rest_framework.permissions import IsAuthenticated
-from .models import Course, Lesson
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from .models import Course, Lesson, Subscription
 from .serializers import CourseSerializer, LessonSerializer
 from .permissions import IsModerator, IsOwner
+from .paginators import StandardPagination
 
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
+    pagination_class = StandardPagination
 
     def get_permissions(self):
         if self.action in ['create', 'destroy']:
@@ -19,13 +23,14 @@ class CourseViewSet(viewsets.ModelViewSet):
         return [permission() for permission in permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)  # автоматически ставим владельца
+        serializer.save(owner=self.request.user)
 
 
 class LessonListView(generics.ListAPIView):
-    queryset = Lesson.objects.all()
+    queryset = Lesson.objects.all().order_by('id')
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
 
 
 class LessonDetailView(generics.RetrieveAPIView):
@@ -53,3 +58,18 @@ class LessonDestroyView(generics.DestroyAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated, ~IsModerator | IsOwner]
+
+
+class SubscriptionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        course = Course.objects.get(pk=pk)
+        subscription, created = Subscription.objects.get_or_create(
+            user=request.user,
+            course=course
+        )
+        if not created:
+            subscription.delete()
+            return Response({'message': 'Подписка удалена'}, status=status.HTTP_200_OK)
+        return Response({'message': 'Подписка добавлена'}, status=status.HTTP_201_CREATED)
