@@ -53,6 +53,7 @@ class Payment(models.Model):
         verbose_name='Пользователь'
     )
     payment_date = models.DateField(verbose_name='Дата оплаты')
+    stripe_session_id = models.CharField(max_length=255, blank=True, null=True, verbose_name='ID сессии Stripe')
     course = models.ForeignKey(
         'materials.Course',
         on_delete=models.SET_NULL,

@@ -6,6 +6,8 @@ from .models import Course, Lesson, Subscription
 from .serializers import CourseSerializer, LessonSerializer
 from .permissions import IsModerator, IsOwner
 from .paginators import StandardPagination
+from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.types import OpenApiTypes
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -26,6 +28,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         serializer.save(owner=self.request.user)
 
 
+@extend_schema(summary='Список уроков', description='Возвращает список всех уроков с пагинацией')
 class LessonListView(generics.ListAPIView):
     queryset = Lesson.objects.all().order_by('id')
     serializer_class = LessonSerializer
@@ -33,12 +36,14 @@ class LessonListView(generics.ListAPIView):
     pagination_class = StandardPagination
 
 
+@extend_schema(summary='Детали урока')
 class LessonDetailView(generics.RetrieveAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated, IsModerator | IsOwner]
 
 
+@extend_schema(summary='Создание урока')
 class LessonCreateView(generics.CreateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
@@ -48,18 +53,24 @@ class LessonCreateView(generics.CreateAPIView):
         serializer.save(owner=self.request.user)
 
 
+@extend_schema(summary='Обновление урока')
 class LessonUpdateView(generics.UpdateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated, IsModerator | IsOwner]
 
 
+@extend_schema(summary='Удаление урока')
 class LessonDestroyView(generics.DestroyAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [IsAuthenticated, ~IsModerator | IsOwner]
 
 
+@extend_schema(
+    summary='Подписка на курс',
+    description='Если подписки нет — создаёт, если есть — удаляет'
+)
 class SubscriptionView(APIView):
     permission_classes = [IsAuthenticated]
 
