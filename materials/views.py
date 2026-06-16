@@ -8,7 +8,7 @@ from .permissions import IsModerator, IsOwner
 from .paginators import StandardPagination
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
-
+from .tasks import send_course_update_email
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
@@ -27,6 +27,10 @@ class CourseViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    def perform_update(self, serializer):
+        course = serializer.save()
+        # запускаем задачу в фоне
+        send_course_update_email.delay(course.id)
 
 @extend_schema(summary='Список уроков', description='Возвращает список всех уроков с пагинацией')
 class LessonListView(generics.ListAPIView):
