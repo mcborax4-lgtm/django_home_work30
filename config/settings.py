@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'users',
     'materials',
     'django_filters',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -76,7 +77,8 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT'),
     }
 }
-
+import os
+STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY')
 
 
 
@@ -125,4 +127,11 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',  # все эндпоинты закрыты по умолчанию
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'LMS API',
+    'DESCRIPTION': 'API для системы управления обучением',
+    'VERSION': '1.0.0',
 }
