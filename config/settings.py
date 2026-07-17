@@ -135,3 +135,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API для системы управления обучением',
     'VERSION': '1.0.0',
 }
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
